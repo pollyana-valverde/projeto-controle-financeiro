@@ -1,0 +1,26 @@
+{
+  "languages": {
+    "CSS": { "language_servers": ["!biome", "..."] },
+    "TypeScript": { "language_servers": ["!biome", "..."] },
+    "TSX": { "language_servers": ["!biome", "..."] },
+    "JSON": { "language_servers": ["!biome", "..."] }
+  },
+  "formatter": {
+    "external": {
+      "command": "pnpm",
+      "arguments": ["exec", "prettier", "--stdin-filepath", "{buffer_path}"]
+    }
+  },
+  "format_on_save": "on",
+  "code_actions_on_format": { "source.fixAll.eslint": true },
+  "lsp": {
+    "biome": {
+      "settings": { "require_config_file": true }
+    },
+    "vscode-css-language-server": {
+      "settings": {
+        "css": { "lint": { "unknownAtRules": "ignore" } }
+      }
+    }
+  }
+}

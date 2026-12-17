@@ -1,30 +1,14 @@
-import type { Transaction } from "./types/transaction";
-import { formatCurrency } from "./utils/format-currency";
-import { getMonth } from "./utils/get-month";
-import { getTodayDate } from "./utils/get-today-date";
+import { Button } from "./components/ui/button";
 
 export default function App() {
-  const transaction: Transaction = {
-    id: "",
-    amount: 0,
-    createdAt: 0,
-    date: "",
-    description: "",
-    paymentMethod: "credit",
-    recurring: true,
-    updatedAt: 0,
-    source: "savings",
-    kind: "expense",
-  };
-
   return (
     <div className="m-2 space-y-2">
-      <h1 className="text-2xl">App de controle financeiro</h1>
-      <h1 className="text-xl">Testes das funções utilitárias</h1>
-      <p>Formatação de moeda em centavos: {formatCurrency(1250)}</p>
-      <p>Pegar o mês: {getMonth("2026-01-01")}</p>
-      <p>Pegar o dia de hoje: {getTodayDate()}</p>
-      <p>{JSON.stringify(transaction)}</p>
+      <Button>teste</Button>
+      <Button variant={"destructive"}>teste</Button>
+      <Button variant={"ghost"}>teste</Button>
+      <Button variant={"link"}>teste</Button>
+      <Button variant={"outline"}>teste</Button>
+      <Button variant={"secondary"}>teste</Button>
     </div>
   );
 }
