@@ -10,5 +10,5 @@ export function getMonth(date: string): string {
 
   // const monthNumber = IntlFormatter.format(date);
 
-  return date.slice(5, 7);
+  return date.slice(0, 7);
 }
