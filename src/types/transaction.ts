@@ -1,11 +1,20 @@
-export interface Transaction {
-  id?: string;
+export type PaymentMethod = "credit" | "debit" | "pix";
+export type TransactionSource = "income" | "savings";
+
+type TransactionKind =
+  | { kind: "expense"; source: TransactionSource }
+  | { kind: "saving"; source: "income" };
+
+type TransactionBase = {
+  id: string;
   amount: number;
-  description?: string;
-  paymentMethod: "credit" | "debit" | "pix";
-  kinf: "expense" | "saving";
-  source: "income" | "savings";
+  description: string;
+  paymentMethod: PaymentMethod;
   date: string;
   recurring: boolean;
-  createdAt: Date;
-}
+  createdAt: number;
+  updatedAt: number;
+  deletedAt?: number;
+};
+
+export type Transaction = TransactionBase & TransactionKind;
