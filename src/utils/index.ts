@@ -1,3 +1,2 @@
-export { formatCurrency } from "./format-currency";
-export { getTodayDate } from "./get-today-date";
-export { getMonth } from "./get-month";
+export { formatCurrency, toCents } from "./currency";
+export { getTodayDate, getMonth, formatDateLabel } from "./date";
