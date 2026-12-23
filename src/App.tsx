@@ -1,4 +1,4 @@
-// import { Home } from "./screens/home";
+import { Home } from "./screens/home";
 import { Toaster } from "@/components/ui/sonner";
 import { Transactions } from "./screens/transactions";
 

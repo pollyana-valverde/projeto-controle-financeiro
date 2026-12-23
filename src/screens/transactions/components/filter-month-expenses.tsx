@@ -1,27 +1,10 @@
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-
-const FILTER_ITEM = [
-  {
-    name: "Todos",
-    value: "all",
-  },
-  {
-    name: "Crédito",
-    value: "credit",
-  },
-  {
-    name: "Débito",
-    value: "debit",
-  },
-  {
-    name: "Pix",
-    value: "pix",
-  },
-];
+import { PAYMENT_FILTERS } from "@/constants/payment-method";
+import type { PaymentFilter } from "@/types/transaction";
 
 type FilterMonthExpensesProps = {
-  value: "all" | "credit" | "debit" | "pix";
-  onChange: (value: "all" | "credit" | "debit" | "pix") => void;
+  value: PaymentFilter;
+  onChange: (value: PaymentFilter) => void;
 };
 
 export function FilterMonthExpenses({
@@ -31,12 +14,16 @@ export function FilterMonthExpenses({
   return (
     <ToggleGroup
       value={[value]}
-      onValueChange={(value) => {
-        if (value[0]) onChange(value[0] as "all" | "credit" | "debit" | "pix");
+      onValueChange={(newValue) => {
+        const selected = PAYMENT_FILTERS.find(
+          (item) => item.value === newValue[0],
+        );
+
+        if (selected) onChange(selected.value);
       }}
       className={"flex-nowrap"}
     >
-      {FILTER_ITEM.map((item) => (
+      {PAYMENT_FILTERS.map((item) => (
         <ToggleGroupItem
           key={item.value}
           value={item.value}

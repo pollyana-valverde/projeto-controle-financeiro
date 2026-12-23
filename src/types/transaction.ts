@@ -1,4 +1,5 @@
 export type PaymentMethod = "credit" | "debit" | "pix";
+export type PaymentFilter = "all" | PaymentMethod;
 export type TransactionSource = "income" | "savings";
 
 type TransactionKind =
