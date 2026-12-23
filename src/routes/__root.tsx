@@ -7,7 +7,7 @@ export const Route = createRootRoute({
 
 function RootLayout() {
   return (
-    <main className="m-3 mt-7 space-y-4">
+    <main className="mx-3 mt-5 mb-27 space-y-4">
       <Outlet />
       <Navbar />
     </main>
