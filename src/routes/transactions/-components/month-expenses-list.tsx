@@ -12,6 +12,7 @@ import { Text } from "@/components/ui/text";
 import { PAYMENT_METHOD_LABELS } from "@/constants/payment-method";
 import type { Transaction } from "@/types";
 import { formatCurrency, formatDateLabel } from "@/utils";
+import { Link } from "@tanstack/react-router";
 import { CreditCardReader, DollarSign } from "lucide-react";
 
 interface MonthExpensesListProps {
@@ -47,9 +48,13 @@ export function MonthExpensesList({ expenses }: MonthExpensesListProps) {
           </EmptyDescription>
         </EmptyHeader>
         <EmptyContent>
-          <Button>
-            <Text variant={"button"}> Lançar gasto</Text>
-          </Button>
+          <Button
+            render={
+              <Link to="/">
+                <Text variant={"button"}> Lançar gasto</Text>
+              </Link>
+            }
+          />
         </EmptyContent>
       </Empty>
     );

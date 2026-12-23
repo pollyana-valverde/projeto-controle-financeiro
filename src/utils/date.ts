@@ -15,6 +15,11 @@ const labelFormatter = new Intl.DateTimeFormat("pt-BR", {
   month: "short",
 });
 
+const monthFormatter = new Intl.DateTimeFormat("pt-BR", {
+  timeZone: TIME_ZONE,
+  month: "long",
+});
+
 // "2026-12-17" -> "2026-12"
 export function getMonth(date: string): string {
   if (!DATE_REGEX.test(date)) {
@@ -47,4 +52,9 @@ export function formatDateLabel(value: string): string {
     return `Ontem, ${label}`;
   }
   return label;
+}
+
+// Nome do mês atual (ou da data passada): "dezembro"
+export function getMonthName(date: Date = new Date()): string {
+  return monthFormatter.format(date);
 }
