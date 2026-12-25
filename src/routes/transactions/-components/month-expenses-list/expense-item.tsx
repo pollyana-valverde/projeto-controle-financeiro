@@ -7,9 +7,11 @@ import { DollarSign, Pen, Trash } from "lucide-react";
 
 interface ExpenseItemProps {
   expense: Transaction;
+  onDelete: () => Promise<void>;
+  // onUpdate: () => Promise<void>;
 }
 
-export function ExpenseItem({ expense }: ExpenseItemProps) {
+export function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
   return (
     <div className="not-last:border-b-muted flex snap-x snap-mandatory scrollbar-none items-center gap-2 overflow-x-auto not-last:mb-3 not-last:border-b-[.7px] not-last:pb-3">
       <div className="flex min-w-full shrink-0 snap-end items-center gap-3">
@@ -28,7 +30,11 @@ export function ExpenseItem({ expense }: ExpenseItemProps) {
         <Button size={"icon"} variant={"secondary"}>
           <Pen />
         </Button>
-        <Button size={"icon"} variant={"destructive"}>
+        <Button
+          size={"icon"}
+          variant={"destructive"}
+          onClick={() => onDelete()}
+        >
           <Trash />
         </Button>
       </div>

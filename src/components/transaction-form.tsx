@@ -21,21 +21,16 @@ import {
   Component,
   CreditCard,
   Dock,
+  PiggyBank,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { useForm, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import z from "zod";
-import { db } from "@/db";
-import {
-  formatCurrency,
-  formatDateLabel,
-  getTodayDate,
-  toCents,
-} from "@/utils";
+import { formatDateLabel, getTodayDate, toCents } from "@/utils";
+import type { Transaction } from "@/types";
 
-const expenseFormSchema = z.object({
+const transactionFormSchema = z.object({
   amount: z
     .string()
     .min(1, "Informe o valor")
@@ -47,9 +42,9 @@ const expenseFormSchema = z.object({
   recurring: z.boolean(),
 });
 
-type ExpenseFormData = z.infer<typeof expenseFormSchema>;
+export type TransactionFormData = z.infer<typeof transactionFormSchema>;
 
-function getDefaultValues(): ExpenseFormData {
+function getDefaultValues(): TransactionFormData {
   return {
     amount: "",
     description: "",
@@ -60,45 +55,36 @@ function getDefaultValues(): ExpenseFormData {
   };
 }
 
-export function ExpenseForm() {
-  const { handleSubmit, control, reset } = useForm<ExpenseFormData>({
-    resolver: zodResolver(expenseFormSchema),
-    defaultValues: getDefaultValues(),
+interface TransactionFormProps {
+  onSubmit: (data: TransactionFormData) => Promise<void>;
+  initialValues?: TransactionFormData;
+  submitLabel: string;
+  kind: Transaction["kind"];
+  amountInputLabel: string;
+  dateInputAriaLabel: string;
+}
+
+export function TransactionForm({
+  onSubmit,
+  submitLabel,
+  initialValues,
+  kind,
+  amountInputLabel,
+  dateInputAriaLabel,
+}: TransactionFormProps) {
+  const { handleSubmit, control, reset } = useForm<TransactionFormData>({
+    resolver: zodResolver(transactionFormSchema),
+    defaultValues: initialValues ?? getDefaultValues(),
   });
 
-  async function onSubmitExpense(data: ExpenseFormData) {
-    try {
-      const now = Number(new Date());
-      await db.transactions.add({
-        id: crypto.randomUUID(),
-        kind: "expense",
-        amount: toCents(data.amount),
-        description: data.description.trim(),
-        paymentMethod: data.paymentMethod,
-        source: data.source,
-        date: data.date,
-        recurring: data.recurring,
-        createdAt: now,
-        updatedAt: now,
-      });
-
-      toast.success(
-        `Gasto de ${formatCurrency(toCents(data.amount))} lançado!`,
-        { position: "top-center" },
-      );
-
-      reset(getDefaultValues());
-    } catch (error) {
-      console.error(error);
-      toast.error("Algo deu errado. Tente novamente mais tarde.", {
-        position: "top-center",
-      });
-    }
+  async function onCreate(data: TransactionFormData) {
+    await onSubmit(data);
+    reset(getDefaultValues());
   }
 
   return (
     <form
-      onSubmit={handleSubmit(onSubmitExpense)}
+      onSubmit={handleSubmit(initialValues ? onSubmit : onCreate)}
       className="flex flex-col gap-3"
     >
       <FieldSet>
@@ -112,7 +98,7 @@ export function ExpenseForm() {
                 data-invalid={fieldState.invalid}
               >
                 <FieldLabel htmlFor="amount">
-                  <Text variant={"label"}>Quanto gastou?</Text>
+                  <Text variant={"label"}>{amountInputLabel}</Text>
                 </FieldLabel>
                 <InputGroup>
                   <InputGroupInput
@@ -152,85 +138,98 @@ export function ExpenseForm() {
             )}
           />
 
-          <Controller
-            name="paymentMethod"
-            control={control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <ToggleGroup
-                  value={[field.value]}
-                  onValueChange={(value) => {
-                    if (value[0]) field.onChange(value[0]);
-                  }}
-                  id="paymentMethod"
-                  className={"grid grid-cols-3"}
-                >
-                  <ToggleGroupItem
-                    aria-invalid={fieldState.invalid}
-                    value="credit"
-                    className={"flex items-center gap-2"}
-                  >
-                    <CreditCard />
-                    Crédito
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    aria-invalid={fieldState.invalid}
-                    value="debit"
-                    className={"flex items-center gap-2"}
-                  >
-                    <Dock />
-                    Débito
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    aria-invalid={fieldState.invalid}
-                    value="pix"
-                    className={"flex items-center gap-2"}
-                  >
-                    <Component />
-                    Pix
-                  </ToggleGroupItem>
-                </ToggleGroup>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
+          {kind === "expense" && (
+            <>
+              <Controller
+                name="paymentMethod"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <ToggleGroup
+                      value={[field.value]}
+                      onValueChange={(value) => {
+                        if (value[0]) field.onChange(value[0]);
+                      }}
+                      id="paymentMethod"
+                      className={"grid grid-cols-3"}
+                    >
+                      <ToggleGroupItem
+                        aria-invalid={fieldState.invalid}
+                        value="credit"
+                        className={"flex items-center gap-2"}
+                      >
+                        <CreditCard />
+                        Crédito
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        aria-invalid={fieldState.invalid}
+                        value="debit"
+                        className={"flex items-center gap-2"}
+                      >
+                        <Dock />
+                        Débito
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        aria-invalid={fieldState.invalid}
+                        value="pix"
+                        className={"flex items-center gap-2"}
+                      >
+                        <Component />
+                        Pix
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
                 )}
-              </Field>
-            )}
-          />
+              />
 
-          <Controller
-            name="source"
-            control={control}
-            render={({ field, fieldState }) => (
-              <Field data-invalid={fieldState.invalid}>
-                <ToggleGroup
-                  value={[field.value]}
-                  onValueChange={(value) => {
-                    if (value[0]) field.onChange(value[0]);
-                  }}
-                  id="source"
-                >
-                  <Text variant={"label"}>Sai de</Text>
-                  <ToggleGroupItem
-                    aria-invalid={fieldState.invalid}
-                    className="aria-pressed:bg-muted-foreground/20 aria-pressed:text-foreground h-9"
-                    value="income"
-                  >
-                    Entrada do mês
-                  </ToggleGroupItem>
-                  <ToggleGroupItem
-                    aria-invalid={fieldState.invalid}
-                    className="aria-pressed:bg-muted-foreground/20 aria-pressed:text-foreground h-9"
-                    value="savings"
-                  >
-                    Poupança
-                  </ToggleGroupItem>
-                </ToggleGroup>
-                {fieldState.invalid && (
-                  <FieldError errors={[fieldState.error]} />
+              <Controller
+                name="source"
+                control={control}
+                render={({ field, fieldState }) => (
+                  <Field data-invalid={fieldState.invalid}>
+                    <ToggleGroup
+                      value={[field.value]}
+                      onValueChange={(value) => {
+                        if (value[0]) field.onChange(value[0]);
+                      }}
+                      id="source"
+                    >
+                      <Text variant={"label"}>Sai de</Text>
+                      <ToggleGroupItem
+                        aria-invalid={fieldState.invalid}
+                        className="aria-pressed:bg-muted-foreground/20 aria-pressed:text-foreground h-9"
+                        value="income"
+                      >
+                        Entrada do mês
+                      </ToggleGroupItem>
+                      <ToggleGroupItem
+                        aria-invalid={fieldState.invalid}
+                        className="aria-pressed:bg-muted-foreground/20 aria-pressed:text-foreground h-9"
+                        value="savings"
+                      >
+                        Poupança
+                      </ToggleGroupItem>
+                    </ToggleGroup>
+                    {fieldState.invalid && (
+                      <FieldError errors={[fieldState.error]} />
+                    )}
+                  </Field>
                 )}
-              </Field>
-            )}
-          />
+              />
+            </>
+          )}
+
+          {kind === "saving" && (
+            <div className="flex items-center gap-2.5">
+              <PiggyBank />
+              <Text variant={"label"}>
+                Vai para a poupança e sai da sobra do mês. Não conta como gasto.
+              </Text>
+            </div>
+          )}
 
           <div className="my-2 grid grid-cols-3 items-center gap-2">
             <Controller
@@ -272,7 +271,7 @@ export function ExpenseForm() {
                       {...field}
                       id="date"
                       type="date"
-                      aria-label="Data do gasto"
+                      aria-label={dateInputAriaLabel}
                       aria-invalid={fieldState.invalid}
                       className="absolute inset-0 h-full w-full cursor-pointer border-none bg-transparent opacity-0"
                     />
@@ -288,7 +287,7 @@ export function ExpenseForm() {
       </FieldSet>
 
       <Button type="submit">
-        <Text variant={"button"}> Lançar</Text>
+        <Text variant={"button"}> {submitLabel}</Text>
       </Button>
     </form>
   );
