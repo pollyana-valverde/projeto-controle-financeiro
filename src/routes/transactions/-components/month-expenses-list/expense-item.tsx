@@ -3,12 +3,12 @@ import { Text } from "@/components/ui/text";
 import { PAYMENT_METHOD_LABELS } from "@/constants/payment-method";
 import type { Transaction } from "@/types";
 import { formatCurrency } from "@/utils";
-import { DollarSign, Pen, Trash } from "lucide-react";
+import { DollarSign, Trash } from "lucide-react";
+import { UpdateExpenseForm } from "./update-expense-form";
 
 interface ExpenseItemProps {
   expense: Transaction;
   onDelete: () => Promise<void>;
-  // onUpdate: () => Promise<void>;
 }
 
 export function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
@@ -27,9 +27,7 @@ export function ExpenseItem({ expense, onDelete }: ExpenseItemProps) {
         <Text className="font-bold">{formatCurrency(expense.amount)}</Text>
       </div>
       <div className="flex shrink-0 snap-start gap-1">
-        <Button size={"icon"} variant={"secondary"}>
-          <Pen />
-        </Button>
+        <UpdateExpenseForm expense={expense} />
         <Button
           size={"icon"}
           variant={"destructive"}

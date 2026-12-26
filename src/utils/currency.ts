@@ -3,6 +3,11 @@ const brlFormatter = new Intl.NumberFormat("pt-BR", {
   currency: "BRL",
 });
 
+const amountFormatter = new Intl.NumberFormat("pt-BR", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
 // 123456 -> "R$ 1.234,56"
 // Atenção: o espaço depois de "R$" é um espaço não quebrável (\u00A0)
 export function formatCurrency(amountInCents: number): string {
@@ -73,4 +78,9 @@ export function toCents(value: string): number {
   if (!/^\d+(\.\d+)?$/.test(normalized)) return Number.NaN;
 
   return Math.round(Number(normalized) * 100);
+}
+
+// 1400 -> "14,00" (inverso do toCents)
+export function centsToInput(amountInCents: number): string {
+  return amountFormatter.format(amountInCents / 100);
 }

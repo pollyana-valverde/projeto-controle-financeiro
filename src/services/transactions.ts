@@ -22,6 +22,27 @@ export async function createTransaction(
   });
 }
 
+export async function updateTransaction(
+  id: Transaction["id"],
+  data: TransactionFormData,
+  kind: Transaction["kind"],
+) {
+  const now = Number(new Date());
+  const updated = await db.transactions.update(id, {
+    amount: toCents(data.amount),
+    description: data.description.trim(),
+    paymentMethod: kind === "expense" ? data.paymentMethod : "pix",
+    source: kind === "expense" ? data.source : "income",
+    date: data.date,
+    recurring: data.recurring,
+    updatedAt: now,
+  });
+
+  if (updated === 0) {
+    throw new Error("Transação não encontrada.");
+  }
+}
+
 export async function deleteTransaction(id: Transaction["id"]) {
   const now = Number(new Date());
   const deleted = await db.transactions.update(id, {
