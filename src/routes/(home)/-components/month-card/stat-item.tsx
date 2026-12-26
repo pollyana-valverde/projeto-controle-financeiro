@@ -19,7 +19,7 @@ export function StatItem({ Icon, label, value }: StatItemProps) {
         {Icon && <Icon size={10} className="text-muted-foreground" />}
       </Text>
 
-      <Text className="font-black">R$ {value}</Text>
+      <Text className="font-black">{value}</Text>
     </div>
   );
 }
