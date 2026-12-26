@@ -7,6 +7,7 @@ import { MonthExpensesList } from "./-components/month-expenses-list";
 import { useState } from "react";
 import { getMonth, getTodayDate } from "@/utils";
 import type { PaymentFilter } from "@/types/transaction";
+import { useMonthTransactions } from "@/hooks/use-month-transactions";
 
 export const Route = createFileRoute("/transactions/")({
   component: Transactions,
@@ -14,18 +15,11 @@ export const Route = createFileRoute("/transactions/")({
 
 function Transactions() {
   const [filter, setFilter] = useState<PaymentFilter>("all");
-  const transactions = useLiveQuery(() =>
-    db.transactions.orderBy("date").reverse().toArray(),
-  );
+  const currentMonthTransactions = useMonthTransactions(
+    getMonth(getTodayDate()),
+  )?.filter((transaction) => transaction.kind === "expense");
 
-  if (!transactions) return null;
-
-  const currentMonthTransactions = transactions.filter(
-    (transaction) =>
-      transaction.kind === "expense" &&
-      !transaction.deletedAt &&
-      transaction.date.startsWith(getMonth(getTodayDate())),
-  );
+  if (!currentMonthTransactions) return null;
 
   const filteredTransactions =
     filter === "all"
