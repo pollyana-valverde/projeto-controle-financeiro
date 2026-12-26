@@ -1,6 +1,4 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useLiveQuery } from "dexie-react-hooks";
-import { db } from "@/db";
 import { TotalSpentMonth } from "./-components/total-spent-month";
 import { FilterMonthExpenses } from "./-components/filter-month-expenses";
 import { MonthExpensesList } from "./-components/month-expenses-list";
